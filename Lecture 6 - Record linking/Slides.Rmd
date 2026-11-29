@@ -139,16 +139,12 @@ class: middle
 .pull-left[
 - **Record Linking**:
   - Given two sets of records, we want to identify the same entities
-- **Massive Data Streams**:
-  - News articles, social media posts, and market reports.
 - **Challenge**:
   - No standard representation for entities (e.g., “Johnson & Johnson” vs. “J&J”).
-- **Key Goal**:
-  - Link mentions of the same company, executive, or event across datasets.
 - **Example**:
   - Match earnings reports to market news referring to “Johnson & Johnson” or “JNJ.”
-- **Running example**:
-  - Linking people across historical censuses. Not because it is the goal, but because it has the richest literature on what goes wrong. The lessons carry over to firms, tickers and news
+- **Running example today**:
+  - People across historical censuses: the richest literature on what goes wrong. The lessons carry over to firms and news
 ]
 
 .pull-right-narrow[
