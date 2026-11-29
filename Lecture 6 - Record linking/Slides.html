@@ -4,24 +4,23 @@
     <title>News and Market Sentiment Analytics</title>
     <meta charset="utf-8" />
     <meta name="author" content="Christian Vedel,  Department of Economics   Email: christian-vs@sam.sdu.dk" />
-    <script src="libs/header-attrs-2.28/header-attrs.js"></script>
+    <script src="libs/header-attrs-2.25/header-attrs.js"></script>
     <link href="libs/remark-css-0.0.1/default.css" rel="stylesheet" />
     <link href="libs/remark-css-0.0.1/default-fonts.css" rel="stylesheet" />
-    <link href="libs/panelset-0.3.0/panelset.css" rel="stylesheet" />
-    <script src="libs/panelset-0.3.0/panelset.js"></script>
+    <link href="libs/panelset-0.2.6/panelset.css" rel="stylesheet" />
+    <script src="libs/panelset-0.2.6/panelset.js"></script>
     <link href="libs/tile-view-0.2.6/tile-view.css" rel="stylesheet" />
     <script src="libs/tile-view-0.2.6/tile-view.js"></script>
     <script src="libs/xaringanExtra-progressBar-0.0.1/progress-bar.js"></script>
-    <link href="libs/htmltools-fill-0.5.8.1/fill.css" rel="stylesheet" />
-    <script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+    <script src="libs/htmlwidgets-1.6.2/htmlwidgets.js"></script>
     <link href="libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet" />
-    <script src="libs/datatables-binding-0.33/datatables.js"></script>
+    <script src="libs/datatables-binding-0.30/datatables.js"></script>
     <script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
-    <link href="libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet" />
-    <link href="libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet" />
-    <script src="libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
-    <link href="libs/crosstalk-1.2.1/css/crosstalk.min.css" rel="stylesheet" />
-    <script src="libs/crosstalk-1.2.1/js/crosstalk.min.js"></script>
+    <link href="libs/dt-core-1.13.4/css/jquery.dataTables.min.css" rel="stylesheet" />
+    <link href="libs/dt-core-1.13.4/css/jquery.dataTables.extra.css" rel="stylesheet" />
+    <script src="libs/dt-core-1.13.4/js/jquery.dataTables.min.js"></script>
+    <link href="libs/crosstalk-1.2.0/css/crosstalk.min.css" rel="stylesheet" />
+    <script src="libs/crosstalk-1.2.0/js/crosstalk.min.js"></script>
   </head>
   <body>
     <textarea id="source">
@@ -31,19 +30,34 @@ class: center, middle, inverse, title-slide
 # News and Market Sentiment Analytics
 ]
 .subtitle[
-## Lecture 6: Record Linking and Topic Models
+## Lecture 6: Record Linking, Extraction and Topic Models
 ]
 .author[
 ### Christian Vedel,<br> Department of Economics<br><br> Email: <a href="mailto:christian-vs@sam.sdu.dk" class="email">christian-vs@sam.sdu.dk</a>
 ]
 .date[
-### Updated 2025-12-09
+### Updated 2026-11-29
 ]
 
 ---
 
 
 
+
+&lt;!--
+PLANNING NOTE (updated 2026-11-08, decided by Christian; supersedes the 2026-11-01 note; nothing deleted)
+The 11-01 merge (L6 + RAG) is undone. The exam stays 13-20 Dec.
+| Lecture                                                        | Kolding | Odense |
+| L3 Classification                                              | 11-09   | 11-13  |
+| L4 Tokenization &amp; embeddings                                   | 11-16   | 11-20  |
+| L5 Causality + AI productivity                                 | 11-23   | 11-27  |
+| L6 Linking + extraction                                        | 11-30   | 12-04  |
+| L7 RAG + tool use + exam launch/Q&amp;A + course evaluation        | 12-07   | 12-11  |
+| L8 Practical advice on agentic workflows (OPTIONAL bonus,      | 12-14   | 12-18  |
+|    non-examinable, during the exam; same material to both      |         |        |
+|    campuses on 12-14)                                           |         |        |
+What this deck becomes: linking + extraction only. The RAG material stays in L7.
+--&gt;
 
 
 
@@ -122,7 +136,9 @@ class: center, middle, inverse, title-slide
 
 # Last time
 .pull-left[
-- Causality
+- Granger causality: prediction in time is not causation
+- Potential outcomes and difference-in-differences (DiD)
+- What DiD tells us about AI and work
 ]
 
 .pull-right-narrow[
@@ -132,14 +148,16 @@ class: center, middle, inverse, title-slide
 ---
 class: middle
 # Today's lecture
-.pull-left[
-**Two tedious common tasks:**
-- Record Linking
-- Topic Modeling 
+.pull-left-wide[
+**Turning messy text into data you can analyse**
+
+- **Record linking:** Which records are the same person or firm?
+- **Structured extraction:** From a news article to a row in a table
+- **Topic modelling:** What are the texts about?
 ]
 
 .pull-right-narrow[
-![Flows](Figures/0_Transformations, dataflows, magical, mathematical _esrgan-v1-x2plus.png)
+![Trees](Figures/Trees.jpg)
 ]
 
 ---
@@ -193,16 +211,16 @@ class: middle
 .panel-name[Financial data]
 
 
-<div class="datatables html-widget html-fill-item" id="htmlwidget-267053dcb8cd67cfff8b" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-267053dcb8cd67cfff8b">{"x":{"filter":"none","vertical":false,"data":[["1","2","3","4","5","6","7","8","9","10","11","12","13"],[101,102,103,104,105,106,107,108,109,110,111,112,113],["META","TSLA","AAPL","MSFT","TSLA","META","AAPL","MSFT","META","TSLA","NVDA","GOOGL","ORCL"],[5000,2000,1000,3000,2500,5200,1200,3100,5300,2600,6000,4000,500],["Q1 2024","Q1 2024","Q1 2024","Q1 2024","Q1 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>Record_ID<\/th>\n      <th>Ticker<\/th>\n      <th>Revenue<\/th>\n      <th>Quarter<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":6,"columnDefs":[{"className":"dt-right","targets":[1,3]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"Record_ID","targets":1},{"name":"Ticker","targets":2},{"name":"Revenue","targets":3},{"name":"Quarter","targets":4}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-45fcf91ad9a15a756d16" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-45fcf91ad9a15a756d16">{"x":{"filter":"none","vertical":false,"data":[["1","2","3","4","5","6","7","8","9","10","11","12","13"],[101,102,103,104,105,106,107,108,109,110,111,112,113],["META","TSLA","AAPL","MSFT","TSLA","META","AAPL","MSFT","META","TSLA","NVDA","GOOGL","ORCL"],[5000,2000,1000,3000,2500,5200,1200,3100,5300,2600,6000,4000,500],["Q1 2024","Q1 2024","Q1 2024","Q1 2024","Q1 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>Record_ID<\/th>\n      <th>Ticker<\/th>\n      <th>Revenue<\/th>\n      <th>Quarter<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":6,"columnDefs":[{"className":"dt-right","targets":[1,3]},{"orderable":false,"targets":0}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
 
 ]
 .panel[
 .panel-name[Headlines data]
 
 
-<div class="datatables html-widget html-fill-item" id="htmlwidget-60a85ae7dcb67108aa49" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-60a85ae7dcb67108aa49">{"x":{"filter":"none","vertical":false,"data":[["1","2","3","4","5","6","7","8","9","10"],[1,2,3,4,5,6,7,8,9,10],["Meta posts record quarterly earnings","Tesla announces new AI capabilities","Apple focuses on green energy","Microsoft faces antitrust concerns","Tesla reports strong sales growth","Meta expands its VR division","Spotify explores new podcast monetization models","Netflix launches new global ad-supported tier","Oracle plans to revive java game dominance","Alphabet will base future searches on mechanical computation"],["Meta","Tesla","Apple","Microsoft","Tesla","Meta","Spotify","Netflix","Oracle","Alphabet"],["2024-01-10","2024-01-12","2024-01-13","2024-01-14","2024-01-15","2024-01-16","2024-04-10","2024-04-15","2024-03-11","2024-03-12"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>News_ID<\/th>\n      <th>Headline<\/th>\n      <th>Company<\/th>\n      <th>Date<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":6,"columnDefs":[{"className":"dt-right","targets":1},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"News_ID","targets":1},{"name":"Headline","targets":2},{"name":"Company","targets":3},{"name":"Date","targets":4}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-d6166c4a6cbfe2cee997" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-d6166c4a6cbfe2cee997">{"x":{"filter":"none","vertical":false,"data":[["1","2","3","4","5","6","7","8","9","10"],[1,2,3,4,5,6,7,8,9,10],["Meta posts record quarterly earnings","Tesla announces new AI capabilities","Apple focuses on green energy","Microsoft faces antitrust concerns","Tesla reports strong sales growth","Meta expands its VR division","Spotify explores new podcast monetization models","Netflix launches new global ad-supported tier","Oracle plans to revive java game dominance","Alphabet will base future searches on mechanical computation"],["Meta","Tesla","Apple","Microsoft","Tesla","Meta","Spotify","Netflix","Oracle","Alphabet"],["2024-01-10","2024-01-12","2024-01-13","2024-01-14","2024-01-15","2024-01-16","2024-04-10","2024-04-15","2024-03-11","2024-03-12"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>News_ID<\/th>\n      <th>Headline<\/th>\n      <th>Company<\/th>\n      <th>Date<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":6,"columnDefs":[{"className":"dt-right","targets":1},{"orderable":false,"targets":0}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
 
 ]
 ]
@@ -235,7 +253,7 @@ kitten → sitting
 Example: "jellyfish" vs. "smellyfish" 
 
 
-``` python
+```python
 from nltk.metrics.distance import edit_distance, jaro_similarity
 
 # Strings to compare
@@ -255,7 +273,7 @@ jw_sim2 = jaro_similarity(str3, str4)
 .pull-right[ 
 .small123[
 
-``` python
+```python
 print(f"Levenshtein: {lev_dist1}")
 ```
 
@@ -263,7 +281,7 @@ print(f"Levenshtein: {lev_dist1}")
 ## Levenshtein: 2
 ```
 
-``` python
+```python
 print(f"Levenshtein: {lev_dist2}")
 ```
 
@@ -271,7 +289,7 @@ print(f"Levenshtein: {lev_dist2}")
 ## Levenshtein: 2
 ```
 
-``` python
+```python
 print(f"Jaro-Winkler: {jw_sim1}")
 ```
 
@@ -279,7 +297,7 @@ print(f"Jaro-Winkler: {jw_sim1}")
 ## Jaro-Winkler: 0.8962962962962964
 ```
 
-``` python
+```python
 print(f"Jaro-Winkler: {jw_sim2}")
 ```
 
@@ -479,9 +497,6 @@ class: middle
 ]
 
 
-```
-## Warning: package 'Rcpp' was built under R version 4.4.3
-```
 
 .pull-right-wide[
 ![Age heaping](Figures/Age_heaping_India.png)
@@ -558,6 +573,77 @@ class: middle
 # Further reading
 - For a more formalized approach: Fellegi-Sunter model
 - [Introduction to Fellegi-Sunter model](https://moj-analytical-services.github.io/splink/topic_guides/theory/fellegi_sunter.html)
+
+---
+class: middle
+# Why linking matters: It builds the panel
+
+.pull-left-wide[
+- Last time: DiD needs the **same units** observed **before and after**
+- Historical data rarely comes with IDs. Linking builds the panel
+  + [Feigenbaum &amp; Gross (2024)](https://doi.org/10.1093/qje/qjae005) link telephone operators across censuses (genealogy-based linking) to see what happened to them after automation
+  + [Vipond (2026)](https://www.hillaryvipond.com/assets/files/Vipond_TechnologicalUnemployment_VictorianBritain.pdf) links 170 million British census records to follow bootmakers and their sons
+- Linking errors then become errors in the causal estimate: false links add noise, missed links change **who** is in the sample
+]
+
+---
+class: inverse, middle, center
+# Structured extraction
+
+---
+class: middle
+# From text to a table row
+
+.pull-left-wide[
+- Analysis needs **columns**: firm, ticker, event, amount, date
+- News comes as **text**. Three ways to get the columns:
+  + **Rules** (Lecture 2): Regular expressions for tickers, amounts and dates
+  + **Named entity recognition** (Lecture 4): spaCy finds organisations, money and dates
+  + **An LLM with a schema:** Ask for exactly the fields you need, as JSON
+- Then **link** the extracted names (e.g. "Novo Nordisk A/S") to your other data (e.g. ticker NVO): Record linking again
+]
+
+---
+# Extraction with a small open-weight LLM
+
+.pull-left-wide[.small123[
+
+```python
+from transformers import pipeline
+import json
+text = ("Fisher Asset Management LLC lessened its "
+        "holdings in Novo Nordisk A/S (NYSE:NVO) [...] "
+        "owned 13,305,474 shares [...] after selling "
+        "65,153 shares.")
+schema = {"investor": "string", "company": "string",
+          "ticker": "string", "action": "buy | sell | hold",
+          "shares_traded": "integer", "quarter": "string"}
+prompt = (f"Extract these fields. Answer with JSON only: "
+          f"{json.dumps(schema)}\n\nText: {text}")
+llm = pipeline("text-generation",
+               model="Qwen/Qwen2.5-0.5B-Instruct")
+out = llm([{"role": "user", "content": prompt}],
+          max_new_tokens=150)
+```
+
+Output:
+```
+{"investor": "Fisher Asset Management LLC", "company": "Novo Nordisk A/S", "ticker": "NVO",
+ "action": "sell", "shares_traded": 13305474, "quarter": "third quarter"}
+```
+]]
+
+.pull-right-narrow[
+- Model of about 1 GB: runs on a laptop, no API
+- 5 of 6 fields right
+- `shares_traded` is **wrong**: 13,305,474 is the holding, 65,153 were sold
+- Fluent, confident and wrong: **always validate** a sample by hand
+- Code: [LLM_extraction.py](https://github.com/christianvedels/News_and_Market_Sentiment_Analytics/blob/main/Lecture%206%20-%20Record%20linking/Code/LLM_extraction.py)
+]
+
+---
+class: inverse, middle, center
+# Topic modelling
 
 
 ---
@@ -719,13 +805,49 @@ Can be estimated with Markov Chain Monte Carlo. E.g. Gibbs sampling
 ]
 
 .footnote[
-For more SoTA approaches see [Avrim &amp; Haghtalab (2016)](https://arxiv.org/abs/1611.01259) and its papers that cite it (check e.g. [researchrabbit.ai/](https://www.researchrabbit.ai/))  
-Consider topic modelling as an encoder decoder task, where the encoder is forced to sample from a topic distribution. 
+For more SoTA approaches see [Blum &amp; Haghtalab (2016)](https://arxiv.org/abs/1611.01259) and its papers that cite it (check e.g. [researchrabbit.ai/](https://www.researchrabbit.ai/))  
+Consider topic modelling as an encoder decoder task, where the encoder is forced to sample from a topic distribution.
+]
+
+---
+class: middle
+# Aside: k-means, faster
+
+.pull-left-wide[
+- Classic (Lloyd) k-means recomputes every centroid from the *full* dataset each pass, which is slow for millions of news articles
+- **e-means** ([Bessa et al., 2026](https://arxiv.org/abs/2611.09501), Meta FAIR) updates centroids from mini-batches with exponential moving averages
+  + Reaches Lloyd's 25-epoch loss in about 1.5–2.5 epochs; reported 10–45× GPU speedups
+  + Batch size and step size come from fitted scaling laws, so only `\(k\)` (and an epoch budget) is set by hand
+  + Ships in FAISS: `faiss.contrib.e_means`
+- Caveat: a recent preprint, not peer-reviewed. On small CPU jobs the gain may be modest
+]
+
+.pull-right-narrow[.small123[
+
+```python
+from faiss.contrib.e_means import NumpyEmeans
+# x: (n, d) float32 array of embeddings
+em = NumpyEmeans(d, k)
+centroids, labels = em.train(x)
+```
+]]
+
+---
+# Before next time
+
+.pull-left[
+- Coding challenge 6 (below)
+- Next time: **From RAG to agents.** Retrieval and tool use for news and market sentiment, plus the exam launch, Q&amp;A and course evaluation
+- Reading: see the course page
+]
+
+.pull-right-narrow[
+![Trees](Figures/Trees.jpg)
 ]
 
 ---
 class: inverse, middle
-# Coding challenge: 
+# Coding challenge:
 ## [Linking in practice](https://github.com/christianvedels/News_and_Market_Sentiment_Analytics/blob/main/Lecture%206%20-%20Record%20linking/Coding_challenge_lecture6.md)
 
 

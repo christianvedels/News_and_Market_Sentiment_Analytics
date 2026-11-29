@@ -1,6 +1,6 @@
 ---
 title: "News and Market Sentiment Analytics"
-subtitle: "Lecture 6: Record Linking and Topic Models"
+subtitle: "Lecture 6: Record Linking, Extraction and Topic Models"
 author: "Christian Vedel,<br> Department of Economics<br><br>
 Email: christian-vs@sam.sdu.dk"
 date: "Updated `r Sys.Date()`" 
@@ -22,7 +22,7 @@ editor_options:
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(eval=TRUE, include=TRUE, cache=FALSE)
 library(reticulate)
-use_condaenv("sentimentF23")
+use_condaenv("sentiment2026")
 ```
 
 <!--
@@ -107,7 +107,9 @@ def print_it(x):
 
 # Last time
 .pull-left[
-- Causality
+- Granger causality: prediction in time is not causation
+- Potential outcomes and difference-in-differences (DiD)
+- What DiD tells us about AI and work
 ]
 
 .pull-right-narrow[
@@ -117,14 +119,16 @@ def print_it(x):
 ---
 class: middle
 # Today's lecture
-.pull-left[
-**Two tedious common tasks:**
-- Record Linking
-- Topic Modeling 
+.pull-left-wide[
+**Turning messy text into data you can analyse**
+
+- **Record linking:** Which records are the same person or firm?
+- **Structured extraction:** From a news article to a row in a table
+- **Topic modelling:** What are the texts about?
 ]
 
 .pull-right-narrow[
-![Flows](Figures/0_Transformations, dataflows, magical, mathematical _esrgan-v1-x2plus.png)
+![Trees](Figures/Trees.jpg)
 ]
 
 ---
@@ -567,6 +571,76 @@ class: middle
 - For a more formalized approach: Fellegi-Sunter model
 - [Introduction to Fellegi-Sunter model](https://moj-analytical-services.github.io/splink/topic_guides/theory/fellegi_sunter.html)
 
+---
+class: middle
+# Why linking matters: It builds the panel
+
+.pull-left-wide[
+- Last time: DiD needs the **same units** observed **before and after**
+- Historical data rarely comes with IDs. Linking builds the panel
+  + [Feigenbaum & Gross (2024)](https://doi.org/10.1093/qje/qjae005) link telephone operators across censuses (genealogy-based linking) to see what happened to them after automation
+  + [Vipond (2026)](https://www.hillaryvipond.com/assets/files/Vipond_TechnologicalUnemployment_VictorianBritain.pdf) links 170 million British census records to follow bootmakers and their sons
+- Linking errors then become errors in the causal estimate: false links add noise, missed links change **who** is in the sample
+]
+
+---
+class: inverse, middle, center
+# Structured extraction
+
+---
+class: middle
+# From text to a table row
+
+.pull-left-wide[
+- Analysis needs **columns**: firm, ticker, event, amount, date
+- News comes as **text**. Three ways to get the columns:
+  + **Rules** (Lecture 2): Regular expressions for tickers, amounts and dates
+  + **Named entity recognition** (Lecture 4): spaCy finds organisations, money and dates
+  + **An LLM with a schema:** Ask for exactly the fields you need, as JSON
+- Then **link** the extracted names (e.g. "Novo Nordisk A/S") to your other data (e.g. ticker NVO): Record linking again
+]
+
+---
+# Extraction with a small open-weight LLM
+
+.pull-left-wide[.small123[
+```{python eval=FALSE}
+from transformers import pipeline
+import json
+text = ("Fisher Asset Management LLC lessened its "
+        "holdings in Novo Nordisk A/S (NYSE:NVO) [...] "
+        "owned 13,305,474 shares [...] after selling "
+        "65,153 shares.")
+schema = {"investor": "string", "company": "string",
+          "ticker": "string", "action": "buy | sell | hold",
+          "shares_traded": "integer", "quarter": "string"}
+prompt = (f"Extract these fields. Answer with JSON only: "
+          f"{json.dumps(schema)}\n\nText: {text}")
+llm = pipeline("text-generation",
+               model="Qwen/Qwen2.5-0.5B-Instruct")
+out = llm([{"role": "user", "content": prompt}],
+          max_new_tokens=150)
+```
+
+Output:
+```
+{"investor": "Fisher Asset Management LLC", "company": "Novo Nordisk A/S", "ticker": "NVO",
+ "action": "sell", "shares_traded": 13305474, "quarter": "third quarter"}
+```
+]]
+
+.pull-right-narrow[
+- Model of about 1 GB: runs on a laptop, no API
+- 5 of 6 fields right
+- `shares_traded` is **wrong**: 13,305,474 is the holding, 65,153 were sold
+- Fluent, confident and wrong: **always validate** a sample by hand
+- Code: [LLM_extraction.py](https://github.com/christianvedels/News_and_Market_Sentiment_Analytics/blob/main/Lecture%206%20-%20Record%20linking/Code/LLM_extraction.py)
+]
+
+---
+class: inverse, middle, center
+# Topic modelling
+
 
 ---
 # Topic Modeling 
@@ -727,7 +801,7 @@ Can be estimated with Markov Chain Monte Carlo. E.g. Gibbs sampling
 ]
 
 .footnote[
-For more SoTA approaches see [Avrim & Haghtalab (2016)](https://arxiv.org/abs/1611.01259) and its papers that cite it (check e.g. [researchrabbit.ai/](https://www.researchrabbit.ai/))  
+For more SoTA approaches see [Blum & Haghtalab (2016)](https://arxiv.org/abs/1611.01259) and its papers that cite it (check e.g. [researchrabbit.ai/](https://www.researchrabbit.ai/))  
 Consider topic modelling as an encoder decoder task, where the encoder is forced to sample from a topic distribution.
 ]
 
@@ -754,8 +828,21 @@ centroids, labels = em.train(x)
 ]]
 
 ---
+# Before next time
+
+.pull-left[
+- Coding challenge 6 (below)
+- Next time: **From RAG to agents.** Retrieval and tool use for news and market sentiment, plus the exam launch, Q&A and course evaluation
+- Reading: see the course page
+]
+
+.pull-right-narrow[
+![Trees](Figures/Trees.jpg)
+]
+
+---
 class: inverse, middle
-# Coding challenge: 
+# Coding challenge:
 ## [Linking in practice](https://github.com/christianvedels/News_and_Market_Sentiment_Analytics/blob/main/Lecture%206%20-%20Record%20linking/Coding_challenge_lecture6.md)
 
 
