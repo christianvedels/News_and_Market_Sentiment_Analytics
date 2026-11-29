@@ -176,8 +176,8 @@ class: middle
   - Link mentions of the same company, executive, or event across datasets.
 - **Example**:
   - Match earnings reports to market news referring to “Johnson &amp; Johnson” or “JNJ.”
-- **Content**: 
-  - Today's lecture draws a lot on recent advances in census linking - lessons apply readily elsewhere
+- **Running example**:
+  - Linking people across historical censuses. Not because it is the goal, but because it has the richest literature on what goes wrong. The lessons carry over to firms, tickers and news
 ]
 
 .pull-right-narrow[
@@ -211,16 +211,16 @@ class: middle
 .panel-name[Financial data]
 
 
-<div class="datatables html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-45fcf91ad9a15a756d16" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-45fcf91ad9a15a756d16">{"x":{"filter":"none","vertical":false,"data":[["1","2","3","4","5","6","7","8","9","10","11","12","13"],[101,102,103,104,105,106,107,108,109,110,111,112,113],["META","TSLA","AAPL","MSFT","TSLA","META","AAPL","MSFT","META","TSLA","NVDA","GOOGL","ORCL"],[5000,2000,1000,3000,2500,5200,1200,3100,5300,2600,6000,4000,500],["Q1 2024","Q1 2024","Q1 2024","Q1 2024","Q1 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>Record_ID<\/th>\n      <th>Ticker<\/th>\n      <th>Revenue<\/th>\n      <th>Quarter<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":6,"columnDefs":[{"className":"dt-right","targets":[1,3]},{"orderable":false,"targets":0}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-5c6e1138e4e47f933c50" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-5c6e1138e4e47f933c50">{"x":{"filter":"none","vertical":false,"data":[["1","2","3","4","5","6","7","8","9","10","11","12","13"],[101,102,103,104,105,106,107,108,109,110,111,112,113],["META","TSLA","AAPL","MSFT","TSLA","META","AAPL","MSFT","META","TSLA","NVDA","GOOGL","ORCL"],[5000,2000,1000,3000,2500,5200,1200,3100,5300,2600,6000,4000,500],["Q1 2024","Q1 2024","Q1 2024","Q1 2024","Q1 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024","Q2 2024"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>Record_ID<\/th>\n      <th>Ticker<\/th>\n      <th>Revenue<\/th>\n      <th>Quarter<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":6,"columnDefs":[{"className":"dt-right","targets":[1,3]},{"orderable":false,"targets":0}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
 
 ]
 .panel[
 .panel-name[Headlines data]
 
 
-<div class="datatables html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-d6166c4a6cbfe2cee997" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-d6166c4a6cbfe2cee997">{"x":{"filter":"none","vertical":false,"data":[["1","2","3","4","5","6","7","8","9","10"],[1,2,3,4,5,6,7,8,9,10],["Meta posts record quarterly earnings","Tesla announces new AI capabilities","Apple focuses on green energy","Microsoft faces antitrust concerns","Tesla reports strong sales growth","Meta expands its VR division","Spotify explores new podcast monetization models","Netflix launches new global ad-supported tier","Oracle plans to revive java game dominance","Alphabet will base future searches on mechanical computation"],["Meta","Tesla","Apple","Microsoft","Tesla","Meta","Spotify","Netflix","Oracle","Alphabet"],["2024-01-10","2024-01-12","2024-01-13","2024-01-14","2024-01-15","2024-01-16","2024-04-10","2024-04-15","2024-03-11","2024-03-12"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>News_ID<\/th>\n      <th>Headline<\/th>\n      <th>Company<\/th>\n      <th>Date<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":6,"columnDefs":[{"className":"dt-right","targets":1},{"orderable":false,"targets":0}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-86a1b30ba858a8cbd167" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-86a1b30ba858a8cbd167">{"x":{"filter":"none","vertical":false,"data":[["1","2","3","4","5","6","7","8","9","10"],[1,2,3,4,5,6,7,8,9,10],["Meta posts record quarterly earnings","Tesla announces new AI capabilities","Apple focuses on green energy","Microsoft faces antitrust concerns","Tesla reports strong sales growth","Meta expands its VR division","Spotify explores new podcast monetization models","Netflix launches new global ad-supported tier","Oracle plans to revive java game dominance","Alphabet will base future searches on mechanical computation"],["Meta","Tesla","Apple","Microsoft","Tesla","Meta","Spotify","Netflix","Oracle","Alphabet"],["2024-01-10","2024-01-12","2024-01-13","2024-01-14","2024-01-15","2024-01-16","2024-04-10","2024-04-15","2024-03-11","2024-03-12"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>News_ID<\/th>\n      <th>Headline<\/th>\n      <th>Company<\/th>\n      <th>Date<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":6,"columnDefs":[{"className":"dt-right","targets":1},{"orderable":false,"targets":0}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
 
 ]
 ]
@@ -457,7 +457,8 @@ class: middle
 
 ---
 class: middle, inverse
-# Case: Census Linking
+# Example: Linking people across censuses
+### The best-studied linking problem. The lessons apply to firms and news too
 
 ---
 class: middle
@@ -520,41 +521,48 @@ class: middle
 ]
 
 ---
-# It will never be perfect
+# It will never be perfect: False positives vs false negatives
 
 .pull-left[
-- There is a frontier of matching rate versus accuracy
-- It will always exist 
-- Choices needs to be made on what kind of problems you prefer
+- **False positive:** Linking two records that are *not* the same person (or firm)
+- **False negative:** Missing a true match
+- y-axis: share of links that are correct (1 − false-positive rate)
+- x-axis: share of people linked at all (1 − false-negative rate)
+- Each dot is a method or setting. None reaches the top right
+- Stricter rules: fewer false links, but fewer links. You choose which error you prefer
 ]
-
 
 .pull-right[
 ![Trade-off](Figures/2020 Abamitzky, Boustan, Eriksson, Feigenbaum, Pérez, Fig1.PNG)
-*Figure 1 from Abamitzky et al (2020)*
+.small123[
+Figure 1 from [Abramitzky, Boustan, Eriksson, Feigenbaum &amp; Pérez (2021)](https://doi.org/10.1257/jel.20201599), *Journal of Economic Literature*. Hand-linked US 1900 census sample
+]
 ]
 
 ---
-# Bias (1/2)
+# Linking bias (1/2): False links
 
-- Imagine you are interested in computing peoples lifetime income profiles across geography (important in market segmentation)
-- Can you trust estimates based on linked samples? 
---
-
-- Generally no
-- Unique names are easier to match
-- Unique names are more common for people with higher income
-
+.pull-left-wide[
+- A false link attaches **someone else's** data to a person
+- Example: regress a son's income on his father's. A false link pairs the son with a random man, which pushes the estimated relationship towards zero
+- How common are false links?
+  + Trained reviewers judge 15–37% of links from widely used algorithms incorrect; the intergenerational income elasticity is attenuated by up to 20% ([Bailey, Cole, Henderson &amp; Massey, 2020](https://doi.org/10.1257/jel.20191526), *JEL*)
+  + Against a genealogist's tracing of Irish immigrants in New York, one-third to one-half of automated links are false ([Ó Gráda, Anbinder, Connor &amp; Wegge, 2023](https://doi.org/10.1080/01615440.2024.2312293), *Historical Methods*)
+  + But: several methods have false-positive rates below 5%, with similar estimates across methods ([Abramitzky et al., 2021](https://doi.org/10.1257/jel.20201599), *JEL*)
+- A live debate: the answer depends on the population and on what counts as the truth
+]
 
 ---
-# Bias (2/2)
+# Linking bias (2/2): Who gets linked?
 
-- Gets more complicated in regression analysis:
-
-`$$\log(Income_{i,2}) = \log(Income_{i,1})\beta_1 + \textbf{Z}\delta + \varepsilon_i$$`
-Would estimate intergenerational mobility if:
-1. We know that the sample is not selected
-2. There is only limited measurement error
+.pull-left-wide[
+- Missed links are **not random**: unique names, consistent spelling and stable addresses are easier to link
+- So the linked sample is not the population
+  + Lifetime income profiles across regions: unique names are more common among higher earners, so the linked sample is richer than the population
+  + No algorithm, hand linking included, consistently produces a representative sample ([Bailey et al., 2020](https://doi.org/10.1257/jel.20191526))
+- In news and markets: firms with common-word names ("Apple", "Target", "Gap") are linked wrongly or not at all, so results lean towards large firms with distinctive names
+- **The linking method is part of your estimator.** Report how you linked, and how many records you lost
+]
 
 
 
@@ -571,8 +579,15 @@ class: middle
 ---
 class: middle
 # Further reading
-- For a more formalized approach: Fellegi-Sunter model
-- [Introduction to Fellegi-Sunter model](https://moj-analytical-services.github.io/splink/topic_guides/theory/fellegi_sunter.html)
+
+.pull-left-wide[
+- **Probabilistic linking:** The Fellegi-Sunter model ([introduction](https://moj-analytical-services.github.io/splink/topic_guides/theory/fellegi_sunter.html), implemented in the Splink package)
+- **Surveys of methods and their errors:** [Bailey et al. (2020)](https://doi.org/10.1257/jel.20191526) and [Abramitzky et al. (2021)](https://doi.org/10.1257/jel.20201599), both in the *Journal of Economic Literature*
+- **Newer approaches**
+  + Training on family trees: The Census Tree ([Price, Buckles, Van Leeuwen &amp; Riley, 2021](https://doi.org/10.1016/j.eeh.2021.101391))
+  + Transformer embeddings, linking as retrieval: LinkTransformer ([Arora &amp; Dell, 2024](https://doi.org/10.18653/v1/2024.acl-demos.21))
+  + LLMs as matchers: [Peeters, Steiner &amp; Bizer (2023)](https://arxiv.org/abs/2310.11244), working paper
+]
 
 ---
 class: middle
@@ -804,9 +819,26 @@ Can be estimated with Markov Chain Monte Carlo. E.g. Gibbs sampling
 
 ]
 
-.footnote[
-For more SoTA approaches see [Blum &amp; Haghtalab (2016)](https://arxiv.org/abs/1611.01259) and its papers that cite it (check e.g. [researchrabbit.ai/](https://www.researchrabbit.ai/))  
-Consider topic modelling as an encoder decoder task, where the encoder is forced to sample from a topic distribution.
+---
+class: middle
+# Topic modelling today
+
+.pull-left-wide[
+- **BERTopic** ([Grootendorst, 2022](https://arxiv.org/abs/2203.05794)): The common default today
+  + Embed documents (Lecture 4), reduce dimensions (UMAP), cluster (HDBSCAN)
+  + Label each cluster with its most distinctive words (class-based TF-IDF)
+  + `pip install bertopic`
+- **LLM-based** ([TopicGPT, Pham et al., 2024](https://doi.org/10.18653/v1/2024.naacl-long.164)): An LLM proposes topics in plain language from a sample, then assigns documents to them
+  + Readable topics, but costly. Check its assignments by hand, just like extraction
+- **LDA** is still common in economics: cheap and transparent, but bag-of-words
+]
+
+.pull-right-narrow[
+| Method | Sees meaning? | Cost |
+|---|---|---|
+| LDA | No | Low |
+| BERTopic | Yes | Medium |
+| LLM | Yes | High |
 ]
 
 ---
