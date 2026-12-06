@@ -1,13 +1,13 @@
 ---
 title: "News and Market Sentiment Analytics"
-subtitle: "Lecture 7: RAGs"
+subtitle: "Lecture 7: From RAG to agents"
 author: "Christian Vedel,<br> Department of Economics<br><br>
 Email: christian-vs@sam.sdu.dk"
-date: "Updated `r Sys.Date()`" 
+date: "Updated `r Sys.Date()`"
 output:
   xaringan::moon_reader:
     includes:
-      after_body: insert-logo.html
+      after_body: [insert-logo.html, slide-numbers.html]
     self_contained: false
     lib_dir: libs
     nature:
@@ -15,18 +15,24 @@ output:
       highlightLines: true
       countIncrementalSlides: false
       ratio: "16:9"
-editor_options: 
+editor_options:
   chunk_output_type: console
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(eval=TRUE, include=TRUE, cache=FALSE)
 library(reticulate)
-use_condaenv("sentimentF23")
+use_condaenv("sentiment2026")
 ```
 
 <!--
-PLANNING NOTE (updated 2026-11-08, decided by Christian; supersedes the 2026-11-01 note; nothing deleted)
+PLANNING NOTE (updated 2026-12-06, decided by Christian; supersedes the 2026-11-08 note; nothing deleted)
+| L7 RAG + tool use + exam launch/Q&A + course evaluation        | 12-07   | 12-11  |
+| L8 Agentic coding: RECORDED, optional, non-examinable           | posted on itslearning |
+The exam workshop from 2025 is dropped. The last slides tease the recorded L8 instead.
+The RAG example stays SDU News RAG (Code/sdu_news_rag), unchanged.
+
+PLANNING NOTE (2026-11-08, kept for reference)
 The 11-01 merge (L6 + RAG) is undone. The exam stays 13-20 Dec.
 | Lecture                                                        | Kolding | Odense |
 | L3 Classification                                              | 11-09   | 11-13  |
@@ -37,9 +43,6 @@ The 11-01 merge (L6 + RAG) is undone. The exam stays 13-20 Dec.
 | L8 Practical advice on agentic workflows (OPTIONAL bonus,      | 12-14   | 12-18  |
 |    non-examinable, during the exam; same material to both      |         |        |
 |    campuses on 12-14)                                           |         |        |
-What this deck becomes: RAG + tool use, then the exam launch and Q&A, then the course evaluation.
-Say explicitly that L8 is optional, non-examinable and not needed for the exam.
-Practical agentic-coding advice goes in L8 (drafting not before 11-17).
 -->
 
 ```{r xaringan-panelset, echo=FALSE}
@@ -94,6 +97,10 @@ def print_it(x):
   width: 30%;
 }
 
+.tiny123 {
+  font-size: 0.40em;
+}
+
 .small123 {
   font-size: 0.80em;
 }
@@ -105,13 +112,65 @@ def print_it(x):
 .red {
   color: red
 }
+
+.orange {
+  color: orange
+}
+
+.green {
+  color: green
+}
+
+/* Painting slide: text box over a full-bleed image */
+.overlay-box {
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  padding: 0.6em 1.1em;
+  border-radius: 6px;
+  display: inline-block;
+}
+.overlay-box h1, .overlay-box h2 {
+  color: #fff;
+  margin: 0.2em 0 0.3em 0;
+}
+.overlay-spoiler {
+  margin-top: 0.8em;
+}
+.overlay-credit {
+  position: absolute;
+  bottom: 12px;
+  left: 20px;
+  font-size: 0.55em;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
 ```
 
+class: middle
+# Today's lecture
+.pull-left-wide[
+**Back to the original purpose: Getting information out of the news**
+
+- **RAG:** Retrieve, augment, generate
+- **Improving the RAG:** What to fix, and why it matters
+- **From RAG to agents:** Letting the LLM use tools
+- **Course evaluation**
+- **The exam:** Launch and Q&A
+]
+
+.pull-right-narrow[
+![Trees](Figures/Trees1.jpg)
+]
+
+---
+class: middle
 # Last time
-.pull-left[
-**Two tedious common tasks:**
-- Record Linking
-- Topic Modeling 
+.pull-left-wide[
+- **Record linking:** Which records are the same person or firm?
+- **Structured extraction:** From a news article to a row in a table
+- **Topic modelling:** What are the texts about?
 ]
 
 .pull-right-narrow[
@@ -119,43 +178,31 @@ def print_it(x):
 ]
 
 ---
-class: middle
-# Today's lecture
-.pull-left[
-- RAGs: Back to the original purpose
-- Course evaluation
-]
-
-.pull-right-narrow[
-![Flows](Figures/0_Transformations, dataflows, magical, mathematical _esrgan-v1-x2plus.png)
-]
-
----
-# Motivaiton for the course 
+# Motivation for the course
 
 .pull-left[
 - *It's all about information*
-- Text is data. Data is text. 
-- Applications: Business, Finance, Research, Software Development, Psychology, Linguistics, Business Intelligence, Policy Evaluation 
-- In a world of LLMs you want to understand what is happening behind the fancy interface 
-- The techniques live inside crazy sci-fi technologies, that you can learn. E.g. [literal mind reading](https://www.nature.com/articles/s41593-023-01304-9)
+- Text is data. Data is text.
+- Applications: Business, Finance, Research, Software Development, Psychology, Linguistics, Business Intelligence, Policy Evaluation
+- In a world of LLMs you want to understand what is happening behind the fancy interface
+- The techniques live inside sci-fi technologies that you can learn. E.g. [literal mind reading](https://www.nature.com/articles/s41593-023-01304-9)
 ]
 
 .pull-right[
 ![Counterexample](Figures/machine_learning.png)
 *Counter-example to what we will be doing*
-*[[xkcd.com/1838]](xkcd.com/1838)*
+*[[xkcd.com/1838]](https://xkcd.com/1838)*
 ]
 
 ---
 # Efficient Market Hypothesis (EMH)
 
 .pull-left[
-*If you can buy cheaply something which is more valuable than its price, you can profit (arbitrage). But ...*
-1. We all have access to the same information 
-2. Everyone is interested in maximum profits
-3. Everyone buys the undervalued assets 
-4. Prices increases until the advantages is gone 
+*If you can buy something cheaply which is worth more than its price, you can profit (arbitrage). But ...*
+1. We all have access to the same information
+2. Everyone wants maximum profits
+3. Everyone buys the undervalued assets
+4. Prices increase until the advantage is gone
 
 ]
 .pull-right[
@@ -163,8 +210,8 @@ class: middle
 
 
 ### Implications:
-- If any 'whole' in the market occurs it is closed within milliseconds 
-- We cannot invest better than anyone else 
+- Any 'hole' in the market closes within milliseconds
+- We cannot invest better than anyone else
 - Investing in what a chicken poops on is better than listening to an 'expert'
 ]
 
@@ -173,12 +220,12 @@ class: middle
 # Information Extraction in Financial Markets
 
 .pull-left[
-- The NLP promise is to be able to extract information 
-- News about firms changes the expected returns on assets 
+- The NLP promise: Extract information from text
+- News about firms changes the expected returns on assets
 - [NVIDIA News](https://youtu.be/U0dHDr0WFmQ?si=EKAQgBiTekQhxl0u)
-- If the expected returns on an asset increases or decreases there is an opportunity for arbitrage if prices have not changed
-- NLP tools potentially allow us to be ahead 
-- EMH dissallows open source implementations: You need to improve on the methods you get here
+- If expected returns change but prices have not, there is an opportunity for arbitrage
+- NLP tools potentially allow us to be ahead
+- The EMH rules out profits from open-source methods: You need to improve on the methods you get here
 - **Timing is key**
 ]
 
@@ -187,85 +234,213 @@ class: middle
 ]
 
 ---
-class: middle
-# RAGs
-- The modern approach to sentiment analysis
-- Potent context awareness
-- 'simple' networks of LLMs
-
+class: inverse, middle, center
+# RAG
 
 ---
 class: middle
-
 # RAG basics
-- **Query**: Question you want answered. E.g. "Is the market bullish or bearish?"
-- **Augmentation**: We want to augment this query with relevant information
-- **Retrieval**: We retrieve relevant documents for the query
-- **Generation**: We use this information to generate an answer. E.g. "bull"
-- **R  A  G**
+
+.pull-left-wide[
+> **Retrieval Augmented Generation (RAG):** Find documents relevant to a question, add them to the prompt, and let an LLM answer from them.
+
+- **Query**: The question you want answered. E.g. "Is the market bullish or bearish?"
+- **Retrieval**: Find the relevant documents in a library
+- **Augmentation**: Add these documents to the query
+- **Generation**: The LLM answers. E.g. "bull"
+]
+
+.pull-right-narrow[
+- The modern approach to sentiment analysis
+- The LLM answers from *your* documents, not only from its training data
+]
 
 ---
 class: middle
 
 # RAG applications
+.pull-left-wide[
 - Sentiment analysis
 - Systematic document review
 - Legal discovery / case review
-- LLM magic
+- Chatbots that answer from company documents
+]
 
 ---
 class: middle
 # Retrieval
-- **Library:** Need to define and source a library. E.g. all press releases, etc.
-- For any given query, we need to find a relevant match document in the library
-- Approaches: Lessons from [Record Linking](https://raw.githack.com/christianvedels/News_and_Market_Sentiment_Analytics/refs/heads/main/Lecture%206%20-%20Record%20linking/Slides.html) + Searching embedding space
+.pull-left-wide[
+- **Library:** Define and source a library. E.g. all press releases
+- For any query, find the matching documents in the library
+- Approaches: Lessons from [Record Linking](https://christianvedels.github.io/News_and_Market_Sentiment_Analytics/Lecture%206%20-%20Record%20linking/Slides.html) + searching the embedding space (Lecture 4)
+]
 
 ---
 class: middle
-# Retrieval
+# Retrieval: Example
+.pull-left-wide[
 - **Query**: "How is NVIDIA doing?"
-- **Library**: Press releases. Among which "NVIDIA releases devastating news"
+- **Library**: Press releases, among them "NVIDIA releases devastating news"
 - **Embedding approach**:
   + Embed the entire library
   + Embed the query
-  + Find minimum cosine distance
+  + Find the documents with the highest cosine similarity
 - **Other approaches**:
-  + Run entity recognition from e.g. spaCy
-- **Trick**: Embed everything in the library beforehand and store it in a vector library
-
----
-class: middle
-# Augementation
-- You simply prompt the LLM with the added documents as context.
-- You can consider prompt tuning as in [arxiv.org/abs/2310.04027](https://arxiv.org/abs/2310.04027)
-
-
----
-class: middle
-
-.pull-left-wide[
-# Generation
-- It is hard to get LLMs to behave:
-  + *"Please for the love of everything you hold dear, just say 'yes' or 'no'. Otherwise I will forever hold you in contempt and fire you in shame. If you write ONLY 'yes' or 'no', you are my favorite employee and I will give you a huge bonus"*
-- (*Or restrict output space - available in some models.*)
+  + Named entity recognition, e.g. with spaCy
+- **Trick**: Embed the library once beforehand and store it in a **vector database**
 ]
 
+---
+class: middle
+# Augmentation
+.pull-left-wide[
+- Paste the retrieved documents into the prompt as context
+- You can tune the prompt, as in [arxiv.org/abs/2310.04027](https://arxiv.org/abs/2310.04027)
+]
 
+---
+class: middle
+
+# Generation
+.pull-left-wide[
+- It is hard to get LLMs to behave:
+  + *"Please for the love of everything you hold dear, just say 'yes' or 'no'. Otherwise I will forever hold you in contempt and fire you in shame. If you write ONLY 'yes' or 'no', you are my favorite employee and I will give you a huge bonus"*
+- Better: Restrict the output space (structured output, available in some models), or map the answer to labels with a classifier
+]
 
 ---
 class: middle
 # A very simple RAG
+.pull-left-wide[
 ### ['SDU News RAG'](https://github.com/christianvedels/News_and_Market_Sentiment_Analytics/tree/main/Lecture%207%20-%20RAGs/Code)
 
-#### Basic structure:
-- Query: Questions about the market
-- Library: News headlines
-- Retrieval: Base on BERT embeddings
-- Generation: 
-  + Expert (analysis) $\rightarrow$ Censor $\rightarrow$ Expert (conclusion) $\rightarrow$ Zero-shot mapping to 'bear', 'bull', 'neural'
-  
+- **Query:** Questions about the market
+- **Library:** News headlines
+- **Retrieval:** Sentence embeddings and cosine similarity
+- **Generation:** Expert (analysis) $\rightarrow$ Censor $\rightarrow$ Expert (conclusion) $\rightarrow$ Zero-shot mapping to 'bear', 'bull', 'neutral'
+]
+
+.pull-right-narrow[
+- The LLM is Zephyr 7B: It needs a GPU, e.g. on [Google Colab](https://colab.research.google.com/)
+- Example: [run_rag.py](https://github.com/christianvedels/News_and_Market_Sentiment_Analytics/blob/main/Lecture%207%20-%20RAGs/Code/run_rag.py)
+]
+
 .footnote[
-Confused about classes? Check [Code/Simple_class_example.py](https://github.com/christianvedels/News_and_Market_Sentiment_Analytics/blob/main/Lecture%207%20-%20RAGs/Code/simple_class_example.py)
+Confused about classes? Check [Code/simple_class_example.py](https://github.com/christianvedels/News_and_Market_Sentiment_Analytics/blob/main/Lecture%207%20-%20RAGs/Code/simple_class_example.py)
+]
+
+---
+class: inverse, middle, center
+# Improving the RAG
+### Now we have seen how a RAG works. Now we will consider how to improve it
+
+---
+class: middle
+# What can go wrong: An example
+.pull-left-wide[
+- **Query:** "What is the sentiment around Apple today?"
+- **Retrieved:** "Apple's new product launch was met with mixed reviews."
+- **Answer:** *"... The launch, which included the unveiling of a new iPhone [...] Some praised the design [...] while others criticized the lack of major innovations and the high price points ..."*
+- **Label:** neutral (score 0.98)
+]
+
+.pull-right-narrow[
+- The iPhone, the design and the prices are **not in the library**. The LLM made them up
+- The label looks fine, which **hides** the problem
+- Source: [Example_results.txt](https://github.com/christianvedels/News_and_Market_Sentiment_Analytics/blob/main/Lecture%207%20-%20RAGs/Code/sdu_news_rag/Example_results.txt)
+]
+
+---
+class: middle
+# 1. Retrieval
+.pull-left-wide[
+- **A cutoff:** It always returns the top document, even if nothing is relevant. "How is Tesla doing?" gets an answer from an unrelated headline
+- **Dates:** Filter on publication date before searching
+- **More documents:** It uses one document by default (`n_docs=1`). One headline is thin evidence
+]
+
+.pull-right-narrow[
+**Why it matters**
+- Garbage in, garbage out: The LLM answers from whatever it gets
+- **Timing is key:** Old news is already in the price (EMH)
+]
+
+---
+class: middle
+# 2. Generation
+.pull-left-wide[
+- **Ground the answer:** "Use only these documents. Cite the document number. Say 'unknown' if they do not answer the question"
+- **Same input, same output:** Temperature 0 (now 0.7)
+- **Ask for the label directly:** Structured output (Lecture 6) instead of free text plus a zero-shot classifier
+]
+
+.pull-right-narrow[
+**Why it matters**
+- The Apple example: Made-up facts
+- A label that changes from run to run cannot be validated
+- Fewer moving parts, fewer places to fail
+]
+
+---
+class: middle
+# 3. Checking and evaluation
+.pull-left-wide[
+- **The censor is the same model** that wrote the answer. It rarely catches its own errors. It also counts any "no" in the first 100 characters, e.g. in "not", as a rejection
+- Better: A different model, or simple rules (Are the named facts in the documents?)
+- **Evaluation:** Hand-label 100 queries. Measure accuracy before and after each change
+]
+
+.pull-right-narrow[
+**Why it matters**
+- Without evaluation, you do not know whether any change above helped
+- This is what the exam asks for: **How well does your method perform?**
+]
+
+---
+class: middle
+# 4. Practical: Can you run it?
+.pull-left-wide[
+- Zephyr 7B needs about 15 GB of GPU memory. A free Colab GPU has 15 GB
+- Smaller models: Qwen2.5 0.5B (Lecture 6) runs on a laptop
+- Quantization: Store the weights in fewer bits, e.g. 4 instead of 16
+]
+
+.pull-right-narrow[
+**Why it matters**
+- A method you cannot run on your data is not a method
+- **Timing is key:** A slow pipeline delivers the news after the market has moved
+]
+
+---
+class: inverse, middle, center
+# From RAG to agents
+
+---
+class: middle
+# Tool use
+.pull-left-wide[
+- In SDU News RAG, **we** decide what to retrieve and when
+- **Tool use:** Give the LLM tools (search the library, fetch a stock price, run Python) and let **it** decide which to call
+- Run this in a loop until the task is done: An **agent**
+]
+
+.pull-right-narrow[
+- Retrieval becomes one tool among many
+- Coding agents (Claude Code, Copilot, Codex) are agents whose tools are your files and your terminal
+]
+
+---
+class: middle
+# Recorded lecture: Agentic coding
+
+.pull-left-wide[
+- A **recorded** lecture on how I work with coding agents in practice
+- Posted on itslearning
+- **Optional.** It is not part of the exam, and you do not need it for the exam
+]
+
+.pull-right-narrow[
+![Trees](Figures/Trees1.jpg)
 ]
 
 ---
@@ -282,39 +457,41 @@ class: middle
 *A 'KAD'*
 ]
 
+---
+class: inverse, middle, center
+# The exam
 
 ---
 class: middle
+# The exam
+.pull-left-wide[
+- **13 December 12:00 to 20 December 12:00**: One-week take-home project
+- *"Demonstrate the skills you have learned in this course to gain relevant and useful insights into [x]"*
+- Submit a pdf: **objective**, **NLP tools** and why they are **appropriate**, **results**, **how well your method performs** (e.g. against a sample you label by hand), code (GitHub link or appendix), references
+- AI tools are allowed. Declare how you used them
+- See the [format of the exam](https://github.com/christianvedels/News_and_Market_Sentiment_Analytics/blob/main/Exam/Format_of_the_exam.md)
+]
 
-# Exam workshop
+---
+class: middle
+# Exam: Q&A
+.pull-left-wide[
+- With AI tools, a week is enough for analyses that used to take months. I expect more than in earlier years
+- A report generated with little thought is usually generic and poorly validated
+- Best results: The ideas and first drafts come from you, and AI improves them
+- **Questions?**
+]
+
+---
+# Before the exam
 
 .pull-left[
-- Tuesday December 16th 10:30-12:00
-- Zoom link will be available on itslearning
-
-### Format of the workshop
-- 5-10 min. presentation on what you are working on
-- Room for asking questions from your peers
-- **This will not impact your grade in any way**
-- My feedback will be limited but I will try to facilitate useful peer feedback.
+- Read the [format of the exam](https://github.com/christianvedels/News_and_Market_Sentiment_Analytics/blob/main/Exam/Format_of_the_exam.md)
+- Fill in the course evaluation
+- Optional: The recorded lecture on agentic coding
+- Reading: See the course page
 ]
-
 
 .pull-right[
-### What you have to do
-1. Have a look at the exam
-2. Decide on a project you want to work on
-3. Send me an email this afternoon [christian-vs@sam.sdu.dk]
-    + "Hi Christian, I will be working on [x]. I would like to give a 5-10 min. presentation on what I have been working on, on Tuesday".
-
-- If noone is interested, we will of course just cancel.
-    + No shame if it is not useful to you. Then I believe, that you know how to spend your exam time most wisely. 
+![Trees](Figures/Trees1.jpg)
 ]
-
-
-
-
-
-
-
-
