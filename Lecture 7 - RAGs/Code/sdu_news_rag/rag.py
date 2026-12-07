@@ -1,49 +1,45 @@
 from .llm import LLM
-from transformers import AutoTokenizer, AutoModel, pipeline
-from sklearn.metrics.pairwise import cosine_similarity
+from transformers import pipeline
+from sentence_transformers import SentenceTransformer
 import numpy as np
 import torch
 
 class sduNewsRag():
-    def __init__(self, model_context="You are a finance expert. You pick up on trends in the market", model_name_embedding="google-bert/bert-base-uncased"):
-        if torch.cuda.is_available():
-            print("CUDA is available. Using GPU for computations.")
-        else:
-            print("CUDA is not available. Using CPU for computations.")
+    def __init__(self, model_context="You are a finance expert. You pick up on trends in the market", model_name_embedding="sentence-transformers/all-MiniLM-L6-v2"):
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        print(f"Using {device} for the embeddings.")
 
         # Initialize the LLM with the given context
         self.finance_expert = LLM(context=model_context)
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name_embedding)
-        self.model = AutoModel.from_pretrained(model_name_embedding).to("cuda")
+        # A sentence-embedding model: trained so that texts with similar meaning get similar vectors
+        # (raw BERT embeddings, averaged over tokens, are not trained for this and retrieve poorly)
+        self.embedder = SentenceTransformer(model_name_embedding, device=device)
         self.news = []
         self.news_vectors = None
         self.zero_shot_classifier = pipeline("zero-shot-classification", model="facebook/bart-large-mnli", device="cpu") # No capacity left
 
     def embed_text(self, text):
         """
-        Embed a single piece of text using the transformers model.
+        Embed text (a string or a list of strings). Vectors have length 1, so a dot product is the cosine similarity.
         """
-        inputs = self.tokenizer(text, return_tensors='pt', truncation=True, padding=True).to("cuda")
-        with torch.no_grad():
-            outputs = self.model(**inputs)
-        return outputs.last_hidden_state.mean(dim=1).squeeze().cpu().numpy()
+        return self.embedder.encode(text, normalize_embeddings=True)
 
     def vector_lib(self, news_list):
         """
         Store the news articles and pre-compute their embeddings.
         """
         self.news = news_list
-        # Embed all news documents
-        self.news_vectors = np.array([self.embed_text(x) for x in news_list])
+        # Embed all news documents in one go
+        self.news_vectors = self.embed_text(news_list)
 
     def retrieve_relevant_docs(self, query, n_docs=3):
         """
         Retrieve the most relevant documents from the news corpus based on semantic similarity.
         """
-        query_vector = self.embed_text(query).reshape(1, -1)
+        query_vector = self.embed_text(query)
 
-        # Compute cosine similarities with all news vectors
-        sims = cosine_similarity(query_vector, self.news_vectors)[0]
+        # Cosine similarity with all news vectors
+        sims = self.news_vectors @ query_vector
         best_indices = np.argsort(sims)[-n_docs:][::-1]
         return [(self.news[idx], sims[idx]) for idx in best_indices]
     
